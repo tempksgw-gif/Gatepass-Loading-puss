@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gate Pass (Loading) - A6 Print Layout with Logo & Watermark</title>
+    <style>
+        /* පොදු සැකසුම් (Screen View) */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 40px; 
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* වම්/මැද කොටස (Main Wrapper) */
+        .main-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* A6 Size Container */
+        .gate-pass-container {
+            width: 105mm;
+            height: 148mm;
+            background: #ffffff;
+            border: 2px solid #1e293b;
+            border-radius: 8px;
+            padding: 10mm 10mm 10mm 10mm;
+            box-sizing: border-box;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(30, 41, 59, 0.1);
+            overflow: hidden;
+        }
+
+        /* BACKGROUND WATERMARK */
+        .gate-pass-container::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85mm; 
+            height: 60mm;
+            background-image: url('logo.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.08; 
+            pointer-events: none;
+        }
+
+        /* Header Area */
+        .header-section {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            margin-top: 5px;
+            border-bottom: 2px solid #1e293b;
+            padding-bottom: 8px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Header Logo */
+        .header-logo {
+            width: 20mm; 
+            height: auto;
+            margin-right: 8px;
+        }
+
+        /* Title Area */
+        .title {
+            flex: 1;
+            text-align: center;
+            font-weight: 700;
+            font-size: 11px;
+            color: #0f172a;
+            line-height: 1.4;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            padding-right: 15mm; 
+        }
+
+        /* Serial Box */
+        .serial-box {
+            position: absolute;
+            top: 2mm;
+            right: 0;
+            font-weight: 700;
+            font-size: 11px;
+            color: #1e293b;
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid #cbd5e1;
+        }
+        .serial-box span {
+            color: #d946ef;
+        }
+
+        /* Form Layout */
+        .form-group {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: flex-end;
+            position: relative;
+            z-index: 2;
+        }
+
+        .form-group label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #334155;
+            white-space: nowrap;
+        }
+
+        .form-group input {
+            flex: 1;
+            border: none;
+            border-bottom: 1px dashed #64748b;
+            margin-left: 8px;
+            padding: 4px 5px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #0f172a;
+            outline: none;
+            background: transparent;
+        }
+
+        .form-group input:focus {
+            border-bottom: 1.5px solid #3b82f6;
+            color: #2563eb;
+        }
+
+        /* Search Dropdown List */
+        .dropdown-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            max-height: 140px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            margin-top: 4px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            padding: 0;
+            list-style: none;
+        }
+
+        .dropdown-list li {
+            padding: 8px 12px;
+            font-size: 12px;
+            color: #334155;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .dropdown-list li:hover {
+            background-color: #eff6ff;
+            color: #2563eb;
+            font-weight: 500;
+        }
+
+        /* Signatures Layout */
+        .signature-section {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            z-index: 2;
+        }
+
+        .sig-box {
+            width: 46%;
+            text-align: left;
+            font-size: 9.5px;
+            font-weight: 500;
+            color: #475569;
+            line-height: 1.4;
+        }
+
+        .sig-line {
+            border-bottom: 1px dashed #64748b;
+            margin-bottom: 6px;
+            height: 25px;
+        }
+
+        .officer-info {
+            margin-top: 4px;
+            font-size: 9px;
+            color: #0f172a;
+            font-weight: bold;
+            min-height: 35px;
+            line-height: 1.3;
+        }
+
+        /* Buttons Section */
+        .actions {
+            margin-top: 30px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 28px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-print {
+            background-color: #2563eb;
+            color: #ffffff;
+        }
+
+        .btn-print:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .btn-reset {
+            background-color: #64748b;
+            color: #ffffff;
+        }
+
+        .btn-reset:hover {
+            background-color: #475569;
+        }
+
+        /* RECENT GATE PASS SIDE BOX (UPDATED) */
+        .recent-box {
+            width: 320px;
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            max-height: 580px;
+        }
+
+        .recent-box h3 {
+            margin-top: 0;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #1e293b;
+            border-bottom: 2px solid #3b82f6;
+            padding-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-clear-history {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 3px 8px;
+            font-size: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: none;
+        }
+
+        .recent-list-container {
+            overflow-y: auto;
+            flex: 1;
+            padding-right: 5px;
+        }
+
+        .history-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .history-card:first-child {
+            border-left: 4px solid #2563eb;
+            background: #f0fdf4;
+        }
+
+        .recent-item {
+            font-size: 12px;
+            color: #475569;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed #e2e8f0;
+            padding-bottom: 2px;
+        }
+
+        .recent-item:last-child {
+            border-bottom: none;
+        }
+
+        .recent-item strong {
+            color: #0f172a;
+            max-width: 65%;
+            text-align: right;
+            word-break: break-word;
+        }
+
+        .history-time {
+            font-size: 10px;
+            color: #94a3b8;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        /* PRINT LAYOUT */
+        @media print {
+            @page {
+                size: A6;
+                margin: 0;
+            }
+            
+            body {
+                background-color: #ffffff;
+                margin: 0;
+                padding: 0;
+                display: block;
+            }
+
+            .main-wrapper {
+                display: block;
+            }
+
+            .gate-pass-container {
+                width: 105mm;
+                height: 148mm;
+                border: 2px solid #000000;
+                border-radius: 0;
+                box-shadow: none;
+                margin: 0;
+                padding: 10mm 10mm 10mm 10mm;
+                box-sizing: border-box;
+                page-break-inside: avoid;
+            }
+
+            .gate-pass-container::before {
+                opacity: 0.08 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .header-section {
+                border-bottom: 2px solid #000000;
+            }
+
+            .serial-box {
+                background: transparent;
+                border: 1px solid #000000;
+                border-radius: 0;
+                color: #000000;
+            }
+
+            .serial-box span {
+                color: #000000;
+            }
+
+            .form-group input {
+                border-bottom: 1px dotted #000000 !important;
+                color: #000000 !important;
+            }
+
+            .sig-line {
+                border-bottom: 1px dotted #000000 !important;
+            }
+
+            #officerSearchField {
+                display: none !important;
+            }
+
+            .actions, .dropdown-list, .recent-box {
+                display: none !important; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+    <div class="gate-pass-container">
+        <div class="header-section">
+            <img class="header-logo" src="logo.png" alt="Logo">
+            <div class="title">දොරටු අවසර පත්‍රය / GATE PASS (LOADING)</div>
+            <div class="serial-box">No: <span id="serialNumber">001</span></div>
+        </div>
+
+        <div class="form-group" style="width: 65%;">
+            <label>දිනය (Date):</label>
+            <input type="text" id="dateField">
+        </div>
+
+        <div class="form-group" style="z-index: 20;">
+            <label>සේවක අංකය (Emp Number):</label>
+            <input type="text" id="empNumField" autocomplete="off" oninput="filterNumDropdown()" onfocus="showNumDropdown()" placeholder="Type to search...">
+            <ul id="numDropdown" class="dropdown-list"></ul>
+        </div>
+
+        <div class="form-group" style="z-index: 15;">
+            <label>සේවකයාගේ නම (Name):</label>
+            <input type="text" id="nameField" autocomplete="off" oninput="filterNameDropdown()" onfocus="showNameDropdown()" placeholder="Type to search...">
+            <ul id="nameDropdown" class="dropdown-list"></ul>
+        </div>
+
+        <div class="form-group" style="z-index: 10;">
+            <label>තනතුර (Designation):</label>
+            <input type="text" id="designationField" placeholder="Employee Designation">
+        </div>
+
+        <div class="form-group">
+            <label>පිටවන වේලාව (Time Out):</label>
+            <input type="text" id="timeOutField" placeholder="e.g. 10:30 AM">
+        </div>
+
+        <div class="form-group">
+            <label>නැවත පැමිණෙන වේලාව (Return Time):</label>
+            <input type="text" id="returnTimeField" placeholder="e.g. 02:30 PM">
+        </div>
+
+        <div class="signature-section">
+            <div class="sig-box">
+                <div class="sig-line"></div>
+                සේවකයාගේ අත්සන.<br>(Employee's Signature)
+            </div>
+             
+            <div class="sig-box" style="position: relative; z-index: 5;">
+                <div class="sig-line"></div>
+                <!-- නිළධාරී සර්ච් බාර් එක -->
+                <input type="text" id="officerSearchField" autocomplete="off" oninput="filterOfficerDropdown()" onfocus="showOfficerDropdown()" placeholder="Select Officer..." style="width: 100%; font-size: 11px; border: none; border-bottom: 1px dashed #64748b; outline: none; padding: 2px 0;">
+                <ul id="officerDropdown" class="dropdown-list" style="font-weight: normal;"></ul>
+                 
+                <!-- නිළධාරියාගේ නම, තනතුර සහ ෆෝන් නම්බර් එක ප්‍රින්ට් වන කොටස -->
+                <div id="officerDisplay" class="officer-info">
+                    අනුමත කළ නිළධාරීයාගේ අත්සන.<br>(Authorized Officer's Signature)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button class="btn btn-print" onclick="printAndIncrement()">Print Pass</button>
+        <button class="btn btn-reset" onclick="resetSerial()">Reset to 001</button>
+    </div>
+</div>
+
+<div class="recent-box">
+    <h3>
+        <span>Pass History</span>
+        <button class="btn-clear-history" onclick="clearHistory()">Clear All</button>
+    </h3>
+    <div id="recentListContainer" class="recent-list-container">
+        <!-- ඉතිහාස දත්ත dynamic ලෙස මෙතනට එකතු වේ -->
+    </div>
+</div>
+
+<script>
+    // සේවක ලැයිස්තුව
+    const employeeData = [
+         {id: "100033", name: "L Palitha Ranjith"}, {id: "100052", name: "M Suranga Sanjeewa"},
+        {id: "100415", name: "Kapuge Samantha"}, {id: "100443", name: "Layanal Samarasingha"},
+        {id: "100509", name: "Hasitha Chathuranga"}, {id: "100516", name: "Karapaiya Balasandaram"},
+        {id: "100603", name: "Suresh Chathuranga"}, {id: "100604", name: "Dananjaya Sampath Kumara"},
+        {id: "100727", name: "Ashen Isuru Senarath"}, {id: "100925", name: "Sameera Udayanga Jayasundara"},
+        {id: "100964", name: "Mahesh Sanjeewa Sahabandu"}, {id: "100985", name: "Shalika Sandakelum"},
+        {id: "101002", name: "Thewarapperuma Arachchilage Madusanka"}, {id: "101091", name: "Isara Chinthaka De Silva Nagahawatta"},
+        {id: "101134", name: "Nandana Sujeewa"}, {id: "101135", name: "Lahiru Krishan"},
+        {id: "101255", name: "Cliperd Senaka Kumara"}, {id: "101464", name: "Ravindra Mendis"},
+        {id: "101529", name: "Pubudu Dilan Ananda"}, {id: "101532", name: "Hasun Shanika Bandara"},
+        {id: "101628", name: "Warna Kumara"}, {id: "101630", name: "Benjamin Chaminda"},
+        {id: "101914", name: "Chamila Lasantha"}, {id: "102592", name: "Chamath Deshan"},
+        {id: "102107", name: "Meril Sampath"}, {id: "102596", name: "Shanuka Gayan Wickramanayaka"},
+        {id: "102906", name: "R M Thilina Dilshan"}, {id: "102912", name: "G A Pasindu Sandaruwan"},
+        {id: "103145", name: "D M B Pubudu Harshana"}, {id: "103276", name: "G A Sanjaya Kumara"},
+        {id: "103634", name: "W K Chanaka Sampath"}, {id: "103947", name: "S Sirikan"},
+        {id: "104098", name: "Nalin Kumara"}, {id: "104998", name: "Aruna Nishantha Jayathilaka"},
+        {id: "105003", name: "Kawishka Wishwajith"}, {id: "105204", name: "Chaminda Bandaragoda"},
+        {id: "105203", name: "V G D G Palitha"}, {id: "105307", name: "Dasun Nethsara Ranaweera"},
+        {id: "105311", name: "Rohan Sampath"}, {id: "105310", name: "Ishara Madushan"},
+        {id: "105353", name: "Manannalage Sanjeewa"}, {id: "105358", name: "Chinthaka Sanjeewa Karunarathna"},
+        {id: "105376", name: "Anusha Lakmal"}, {id: "105718", name: "Siwakumar Dewandiran"},
+        {id: "105780", name: "Dilip Presanna"}, {id: "105972", name: "Nawod Yohantha"},
+        {id: "105984", name: "Supun Madushnka"}, {id: "106004", name: "D Kumarasinghe"},
+        {id: "106198", name: "G A Pushpakumara"}, {id: "106210", name: "Prasad Darshana"},
+        {id: "106340", name: "R Arun Kumar"}, {id: "100037", name: "Upali Weerasinghe"},
+        {id: "100046", name: "Ajith Sisira Kumara"}, {id: "100093", name: "Chandima Wasantha"},
+        {id: "100103", name: "Dilip Karunarathna"}, {id: "100122", name: "Jayantha Kumara"},
+        {id: "100173", name: "Shammika Padma Suranga"}, {id: "100224", name: "N Sandakumar"},
+        {id: "100297", name: "K Lasantha Kumara"}, {id: "100315", name: "Milinda Madushan"},
+        {id: "100347", name: "Chaminda Palliyawaththage"}, {id: "100380", name: "Sunil Pathmasiri"},
+        {id: "100399", name: "Ruwan Kumara Ramanayaka"}, {id: "100400", name: "Rajendran Ravindran"},
+        {id: "100417", name: "Upali Thilakarathna"}, {id: "100473", name: "Kumar Sasi"},
+        {id: "100510", name: "Jayathunga Arachchige Wickramarathna"}, {id: "100579", name: "Thissa Kumara"},
+        {id: "100580", name: "Nimesh Chaminda Peiris"}, {id: "100581", name: "K A Sunil Pathmasiri"},
+        {id: "100728", name: "Janaka Prabath Sameera"}, {id: "100737", name: "Lekam Appuhamilage Don Ranjith"},
+        {id: "100822", name: "Mahesh Bandara Rathnapala"}, {id: "100857", name: "Nishyantha Chinthaka Disanayaka"},
+        {id: "100897", name: "Nayanananda Disanayaka"}, {id: "101003", name: "Barty Chadman Munasingha"},
+        {id: "101368", name: "Daminda Thanuka Perera"}, {id: "101534", name: "Pradeep Sisira Kumara"},
+        {id: "101535", name: "Deththara Gamaralalage Deepasiri"}, {id: "101536", name: "Achitha Priyasantha Kothalawala"},
+        {id: "101537", name: "Prabath Riyancy Ranasingha"}, {id: "102706", name: "D N Kumara"},
+        {id: "102851", name: "P M C Suranimala Jayarathne"}, {id: "102853", name: "T A Chaminda jayathilaka"},
+        {id: "102950", name: "R M Nipuna Dilhan"}, {id: "102917", name: "P A Anushka Wijesinhe"},
+        {id: "104163", name: "Rushan Sameera"}, {id: "104236", name: "Aruna Ruwan Tharaka"},
+        {id: "104799", name: "Ruwan Sujeewa Wierakkodi"}, {id: "105289", name: "Damith Rangana"},
+        {id: "105390", name: "Kasun Menaka"}, {id: "105391", name: "Roshan Anuradha"},
+        {id: "105404", name: "Mahesh Ruwan Ranasinghe"}, {id: "105475", name: "Channa Royce"},
+        {id: "105476", name: "Susith Nilanka"}, {id: "105597", name: "Rohitha Jayawardhana"},
+        {id: "105606", name: "Nishan Lakmal"}, {id: "105902", name: "Sachintha Lakshan"},
+        {id: "104440", name: "H A Jayasiri"}, {id: "106235", name: "P K A Ranaweera"},
+        {id: "106275", name: "Avishka Sandeepa"}, {id: "106307", name: "Krisham Malinga"},
+        {id: "106308", name: "W W M Udara Supun"}, {id: "106332", name: "Nilantha Udayasiri"},
+        {id: "106333", name: "Prasad Amindika"}
+    ];
+
+    // නිළධාරී ලැයිස්තුව
+    const officerData = [
+        { name: "Gaminda Jayasinghe", role: "Despatch & Delivery Manager", phone: "714339820" },
+        { name: "Ruwan Kumara", role: "Sr. Supervisor - Loading", phone: "718651965" },
+        { name: "Wajira Sampath", role: "Sr. Supervisor - Loading", phone: "710931132" },
+        { name: "Hettige Shehan Sanjula", role: "Supervisor - Loading", phone: "703500958" }
+    ];
+
+    const numInput = document.getElementById('empNumField');
+    const nameInput = document.getElementById('nameField');
+    const designationInput = document.getElementById('designationField');
+    const officerInput = document.getElementById('officerSearchField');
+    const timeOutInput = document.getElementById('timeOutField');
+    const returnTimeInput = document.getElementById('returnTimeField');
+    
+    const numDropdown = document.getElementById('numDropdown');
+    const nameDropdown = document.getElementById('nameDropdown');
+    const officerDropdown = document.getElementById('officerDropdown');
+    const officerDisplay = document.getElementById('officerDisplay');
+    const recentListContainer = document.getElementById('recentListContainer');
+
+    function initDropdowns() {
+        numDropdown.innerHTML = '';
+        nameDropdown.innerHTML = '';
+        employeeData.forEach(emp => {
+            let liNum = document.createElement('li');
+            liNum.innerText = emp.id;
+            liNum.onclick = () => selectEmployee(emp);
+            numDropdown.appendChild(liNum);
+
+            let liName = document.createElement('li');
+            liName.innerText = emp.name;
+            liName.onclick = () => selectEmployee(emp);
+            nameDropdown.appendChild(liName);
+        });
+    }
+
+    function initOfficerDropdown() {
+        officerDropdown.innerHTML = '';
+        officerData.forEach(officer => {
+            let li = document.createElement('li');
+            li.innerText = `${officer.name} - ${officer.role}`;
+            li.onclick = () => selectOfficer(officer);
+            officerDropdown.appendChild(li);
+        });
+    }
+
+    function showNumDropdown() { initDropdowns(); numDropdown.style.display = 'block'; nameDropdown.style.display = 'none'; officerDropdown.style.display = 'none'; }
+    function showNameDropdown() { initDropdowns(); nameDropdown.style.display = 'block'; numDropdown.style.display = 'none'; officerDropdown.style.display = 'none'; }
+    function showOfficerDropdown() { initOfficerDropdown(); officerDropdown.style.display = 'block'; numDropdown.style.display = 'none'; nameDropdown.style.display = 'none'; }
+
+    function filterNumDropdown() {
+        const filter = numInput.value.toLowerCase();
+        const items = numDropdown.getElementsByTagName('li');
+        let count = 0;
+        for (let i = 0; i < items.length; i++) {
+            if (items[i].innerText.toLowerCase().indexOf(filter) > -1) { items[i].style.display = ""; count++; }
+            else { items[i].style.display = "none"; }
+        }
+        numDropdown.style.display = count > 0 ? 'block' : 'none';
+    }
+
+    function filterNameDropdown() {
+        const filter = nameInput.value.toLowerCase();
+        const items = nameDropdown.getElementsByTagName('li');
+        let count = 0;
+        for (let i = 0; i < items.length; i++) {
+            if (items[i].innerText.toLowerCase().indexOf(filter) > -1) { items[i].style.display = ""; count++; }
+            else { items[i].style.display = "none"; }
+        }
+        nameDropdown.style.display = count > 0 ? 'block' : 'none';
+    }
+
+    function filterOfficerDropdown() {
+        const filter = officerInput.value.toLowerCase();
+        const items = officerDropdown.getElementsByTagName('li');
+        let count = 0;
+        for (let i = 0; i < items.length; i++) {
+            if (items[i].innerText.toLowerCase().indexOf(filter) > -1) { items[i].style.display = ""; count++; }
+            else { items[i].style.display = "none"; }
+        }
+        officerDropdown.style.display = count > 0 ? 'block' : 'none';
+    }
+
+    function selectEmployee(emp) {
+        numInput.value = emp.id;
+        nameInput.value = emp.name;
+        designationInput.value = emp.designation || ''; 
+        hideDropdowns();
+    }
+
+    function selectOfficer(officer) {
+        officerInput.value = officer.name;
+        officerDisplay.innerHTML = `${officer.name}<br>${officer.role}<br>Tel: ${officer.phone}`;
+        hideDropdowns();
+    }
+
+    document.addEventListener('click', function (e) {
+        if (e.target !== numInput && e.target !== nameInput && e.target !== officerInput) {
+            hideDropdowns();
+        }
+    });
+
+    function hideDropdowns() {
+        numDropdown.style.display = 'none';
+        nameDropdown.style.display = 'none';
+        officerDropdown.style.display = 'none';
+    }
+
+    // Serial Setup
+    let currentSerial = localStorage.getItem('gatePassSerialA6') ? parseInt(localStorage.getItem('gatePassSerialA6')) : 1;
+    document.getElementById('serialNumber').innerText = currentSerial.toString().padStart(3, '0');
+
+    // Auto Date Setup
+    const today = new Date();
+    document.getElementById('dateField').value = `${String(today.getDate()).padStart(2, '0')} / ${String(today.getMonth() + 1).padStart(2, '0')} / ${today.getFullYear()}`;
+
+    // HISTORY LOAD SETUP (UPDATED)
+    function updateRecentDisplay() {
+        const savedHistory = localStorage.getItem('gatePassHistoryArray');
+        recentListContainer.innerHTML = '';
+        
+        if (savedHistory) {
+            const historyArray = JSON.parse(savedHistory);
+            
+            if(historyArray.length === 0) {
+                recentListContainer.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12px;margin-top:20px;">No records found</div>';
+                return;
+            }
+
+            // අලුත්ම දත්ත උඩට එන ලෙස Display කිරීම (Reverse Loop)
+            historyArray.forEach(data => {
+                const card = document.createElement('div');
+                card.className = 'history-card';
+                card.innerHTML = `
+                    <div class="recent-item"><span>Serial No:</span> <strong>${data.serial}</strong></div>
+                    <div class="recent-item"><span>Date:</span> <strong>${data.date}</strong></div>
+                    <div class="recent-item"><span>Emp Number:</span> <strong>${data.empNum || '-'}</strong></div>
+                    <div class="recent-item"><span>Name:</span> <strong>${data.name || '-'}</strong></div>
+                    <div class="recent-item"><span>Time Out:</span> <strong>${data.timeOut || '-'}</strong></div>
+                    <div class="recent-item"><span>Return Time:</span> <strong>${data.returnTime || '-'}</strong></div>
+                    <div class="history-time">Saved: ${data.createdTime || '-'}</div>
+                `;
+                recentListContainer.appendChild(card);
+            });
+        } else {
+            recentListContainer.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12px;margin-top:20px;">No records found</div>';
+        }
+    }
+    updateRecentDisplay();
+
+    // PRINT FUNCTION (UPDATED TO SAVE MULTIPLE RECORDS)
+    function printAndIncrement() {
+        const password = prompt("ප්‍රින්ට් කිරීමට මුරපදය (Password) ඇතුළත් කරන්න:");
+        
+        if (password === "9900") {
+            const now = new Date();
+            const timeString = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+
+            const currentPassData = {
+                serial: currentSerial.toString().padStart(3, '0'),
+                date: document.getElementById('dateField').value,
+                empNum: numInput.value,
+                name: nameInput.value,
+                timeOut: timeOutInput.value,
+                returnTime: returnTimeInput.value,
+                createdTime: timeString
+            };
+
+            // කලින් තියන History Array එක ගන්නවා, නැත්නම් අලුත් එකක් හදනවා
+            let historyArray = localStorage.getItem('gatePassHistoryArray') ? JSON.parse(localStorage.getItem('gatePassHistoryArray')) : [];
+            
+            // අලුත් Data එක Array එකේ මුලටම එකතු කරනවා (Unshift)
+            historyArray.unshift(currentPassData);
+            
+            // ඕන නම් උපරිම ලිස්ට් එක 150 කට සීමා කරන්න පුළුවන් (Browser Memory එක පිරෙන්නේ නැති වෙන්න)
+            if(historyArray.length > 150) {
+                historyArray.pop();
+            }
+
+            localStorage.setItem('gatePassHistoryArray', JSON.stringify(historyArray));
+            updateRecentDisplay();
+
+            window.print();
+            currentSerial += 1;
+            localStorage.setItem('gatePassSerialA6', currentSerial);
+            document.getElementById('serialNumber').innerText = currentSerial.toString().padStart(3, '0');
+            
+            numInput.value = '';
+            nameInput.value = '';
+            officerInput.value = '';
+            timeOutInput.value = '';
+            returnTimeInput.value = '';
+            designationInput.value = '';
+            officerDisplay.innerHTML = `අනුමත කළ නිළධාරීයාගේ අත්සන.<br>(Authorized Officer's Signature)`;
+        } else if (password !== null) {
+            alert("වැරදි මුරපදයක්! ප්‍රින්ට් කිරීමට නොහැක.");
+        }
+    }
+
+    // RESET SERIAL FUNCTION
+    function resetSerial() {
+        const password = prompt("Serial එක Reset කිරීමට මුරපදය (Password) ඇතුළත් කරන්න:");
+        
+        if (password === "8899") {
+            if(confirm("Serial Number එක 001 කරන්නද?")) {
+                currentSerial = 1;
+                localStorage.setItem('gatePassSerialA6', currentSerial);
+                document.getElementById('serialNumber').innerText = '001';
+            }
+        } else if (password !== null) {
+            alert("වැරදි මුරපදයක්! Serial එක Reset කිරීමට නොහැක.");
+        }
+    }
+
+    // CLEAR HISTORY FUNCTION (NEW)
+    function clearHistory() {
+        const password = prompt("මුළු History එකම මකා දැමීමට මුරපදය (Password) ඇතුළත් කරන්න:");
+        if (password === "8899") {
+            if(confirm("සියලුම පැරණි Gate Pass දත්ත මැකීමට අවශ්‍යද?")) {
+                localStorage.removeItem('gatePassHistoryArray');
+                updateRecentDisplay();
+                alert("History එක සාර්ථකව මකා දැමුවා.");
+            }
+        } else if (password !== null) {
+            alert("වැරදි මුරපදයක්! History එක මකා දැමිය නොහැක.");
+        }
+    }
+</script>
+</body>
+</html>
